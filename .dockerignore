@@ -1,0 +1,9 @@
+.venv
+venv
+.git
+.idea
+.pytest_cache
+.env
+.env.example
+*.log
+storage/cache/*

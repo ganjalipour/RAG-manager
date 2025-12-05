@@ -1,0 +1,11 @@
+{
+    "trunk": {
+        "name": "My outbound trunk",
+        "address": "sip.netgsm.com.tr",
+        "numbers": [
+            "02129099695"
+        ],
+        "auth_username": "2129099695",
+        "auth_password": "DZi77W9wsRNx"
+    }
+}

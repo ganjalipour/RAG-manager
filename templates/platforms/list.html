@@ -1,0 +1,168 @@
+<!-- templates/platform/list.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between">
+            <h1 class="text-3xl font-bold text-gray-900">Platform Instances</h1>
+            <a href="{% url 'platform_instance_create' %}" 
+               class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                Create Instance
+            </a>
+        </div>
+        <p class="mt-2 text-sm text-gray-700">Configure platform instances for your chatbots.</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Total Instances -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Active Instances</dt>
+                            <dd class="flex items-baseline">
+                                <div class="text-2xl font-semibold text-gray-900">{{ total_instances }}</div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incomplete Setup -->
+        {% if incomplete_instances > 0 %}
+        <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 border-yellow-400">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Incomplete Setup</dt>
+                            <dd class="flex items-baseline">
+                                <div class="text-2xl font-semibold text-gray-900">{{ incomplete_instances }}</div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Platforms List -->
+    <div class="space-y-6">
+        {% for platform in platforms %}
+        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
+            <!-- Platform Header -->
+            <div class="px-4 py-5 sm:px-6 flex justify-between items-center bg-gray-50">
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">{{ platform.name }}</h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">{{ platform.description|default:"No description provided" }}</p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Active Instances: {{ platform.company_instance_count }}
+                    </p>
+                </div>
+                <!-- Always show the Add Instance button -->
+<!--                <a href="{% url 'platform_instance_create' %}?platform={{ platform.id }}"-->
+<!--                   class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">-->
+<!--                    Add Instance-->
+<!--                </a>-->
+            </div>
+
+            <!-- Platform Instances -->
+            {% if platform.company_instances %}
+            <div class="divide-y divide-gray-200">
+                {% for instance in platform.company_instances %}
+                <div class="px-4 py-4 sm:px-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900">{{ instance.name }}</h4>
+                            <!-- Credential Summary -->
+                            <div class="mt-1 text-sm text-gray-500">
+                                {% for credential in instance.credentials.all %}
+                                    <div>
+                                        <span class="font-medium">{{ credential.credential_definition.key_name }}:</span>
+                                        {% if credential.credential_definition.is_secret %}
+                                            <span>●●●●●●●●</span>
+                                        {% else %}
+                                            <span>{{ credential.value }}</span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <!-- Credential Status -->
+                            <div class="mt-2 flex items-center text-sm text-gray-500">
+                                {% with required_creds=instance.platform.credential_definitions.all|length %}
+                                {% with provided_creds=instance.credentials.all|length %}
+                                {% if provided_creds >= required_creds %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <svg class="-ml-0.5 mr-1.5 h-2 w-2 text-green-400" fill="currentColor" viewBox="0 0 8 8">
+                                        <circle cx="4" cy="4" r="3"/>
+                                    </svg>
+                                    Configured
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    <svg class="-ml-0.5 mr-1.5 h-2 w-2 text-yellow-400" fill="currentColor" viewBox="0 0 8 8">
+                                        <circle cx="4" cy="4" r="3"/>
+                                    </svg>
+                                    Setup Required
+                                </span>
+                                {% endif %}
+                                {% endwith %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <a href="{% url 'platform_instance_edit' instance.id %}"
+                               class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-blue-600 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Configure
+                            </a>
+                            <span class="text-gray-300">|</span>
+                            <form method="post" action="{% url 'platform_instance_delete' instance.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this instance?');"
+                                  class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-red-600 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-4 py-5 sm:px-6 text-center text-sm text-gray-500">
+                No instances configured.
+                <a href="{% url 'platform_instance_create' %}?platform={{ platform.id }}"
+                   class="text-blue-600 hover:text-blue-900">Add one now</a>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-center bg-white rounded-lg shadow-sm border border-gray-200 px-6 py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No platforms available</h3>
+            <p class="mt-1 text-sm text-gray-500">Contact your administrator to set up platforms.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

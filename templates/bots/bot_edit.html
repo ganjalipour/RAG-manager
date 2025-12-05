@@ -1,0 +1,1587 @@
+<!-- templates/bots/bot_edit.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">Edit Bot: {{ bot.name }}</h1>
+        <a href="{% url 'bot_list' %}" class="text-gray-600 hover:text-gray-900 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to List
+        </a>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 gap-8">
+        <!-- Bot Details Section -->
+        <section class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">Bot Configuration</h2>
+            </div>
+            <div class="section-content">
+                <form method="post" id="bot-form">
+                    {% csrf_token %}
+
+                    <!-- Name Field -->
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                            Bot Name {% if form.name.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="error-text">{{ form.name.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Company Name Field -->
+                    <div class="form-group">
+                        <label for="{{ form.company_name.id_for_label }}" class="form-label">
+                            Company Name {% if form.company_name.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        {{ form.company_name }}
+                        {% if form.company_name.errors %}
+                            <div class="error-text">{{ form.company_name.errors|join:", " }}</div>
+                        {% endif %}
+                        {% if form.company_name.help_text %}
+                            <div class="help-text">{{ form.company_name.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description Field -->
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            Description
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="error-text">{{ form.description.errors|join:", " }}</div>
+                        {% endif %}
+                        {% if form.description.help_text %}
+                            <div class="help-text">{{ form.description.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Default Language Field -->
+                    <div class="form-group">
+                        <label for="{{ form.default_language.id_for_label }}" class="form-label">
+                            Default Language {% if form.default_language.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        {{ form.default_language }}
+                        {% if form.default_language.errors %}
+                            <div class="error-text">{{ form.default_language.errors|join:", " }}</div>
+                        {% endif %}
+                        {% if form.default_language.help_text %}
+                            <div class="help-text">{{ form.default_language.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Additional Languages Field -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Additional Languages (Optional)
+                        </label>
+                        <div class="checkbox-grid">
+                            {% for choice_value, choice_label in form.additional_languages.field.choices %}
+                            <div class="checkbox-item">
+                                <input type="checkbox"
+                                       id="id_additional_languages_{{ forloop.counter0 }}"
+                                       name="additional_languages"
+                                       value="{{ choice_value }}"
+                                       {% if choice_value in form.additional_languages.value %}checked{% endif %}>
+                                <label for="id_additional_languages_{{ forloop.counter0 }}">
+                                    {{ choice_label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.additional_languages.errors %}
+                            <div class="error-text">{{ form.additional_languages.errors|join:", " }}</div>
+                        {% endif %}
+                        {% if form.additional_languages.help_text %}
+                            <div class="help-text">{{ form.additional_languages.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- System Prompt Field -->
+                    <div class="form-group">
+                        <label for="{{ form.system_prompt.id_for_label }}" class="form-label">
+                            System Prompt
+                        </label>
+                        {{ form.system_prompt }}
+                        {% if form.system_prompt.errors %}
+                            <div class="error-text">{{ form.system_prompt.errors|join:", " }}</div>
+                        {% endif %}
+                        {% if form.system_prompt.help_text %}
+                            <div class="help-text">{{ form.system_prompt.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- First Message Field -->
+                    <div class="form-group">
+                        <label for="{{ form.first_message.id_for_label }}" class="form-label">
+                            First Message
+                        </label>
+                        {{ form.first_message }}
+                        {% if form.first_message.errors %}
+                            <div class="error-text">{{ form.first_message.errors|join:", " }}</div>
+                        {% endif %}
+                        {% if form.first_message.help_text %}
+                            <div class="help-text">{{ form.first_message.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div style="text-align: right; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+                        <button type="submit" class="btn-save">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- File Management Section -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">File Management</h2>
+            </div>
+            <div class="p-6">
+                <!-- File Upload Area -->
+                <form method="post" enctype="multipart/form-data" id="file-upload-form" class="mb-8">
+                    {% csrf_token %}
+                    <div id="file-drop-zone" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors cursor-pointer">
+                        <div class="space-y-2">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="text-sm text-gray-600">
+                                <label for="file-input" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                                    <span>Upload files</span>
+                                    <input id="file-input" name="files" type="file" class="sr-only" multiple accept=".pdf,.txt,.html,.md">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs text-gray-500">PDF, TXT, HTML, MD up to 10MB each</p>
+                        </div>
+                        <div id="file-name-list" class="mt-4 space-y-2"></div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" id="upload-button" disabled
+                                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-10 disabled:cursor-not-allowed">
+                            Upload Files
+                        </button>
+                    </div>
+                </form>
+
+                <!-- File List -->
+                {% if files %}
+                <div class="mt-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Uploaded Files</h3>
+                    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                        <ul class="divide-y divide-gray-200">
+                            {% for file in files %}
+                            <li class="px-4 py-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center">
+                                        <svg class="h-5 w-5 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                        </svg>
+                                        <div class="truncate">
+                                            <a href="{{ file.file.url }}" target="_blank" class="text-sm font-medium text-blue-600 hover:text-blue-700 truncate">
+                                                {{ file.file.name }}
+                                            </a>
+                                            <p class="text-xs text-gray-500">Uploaded {{ file.created_at|date:"M d, Y" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <form method="post" action="{% url 'file_delete' file.id %}" class="inline" onsubmit="return confirm('Are you sure you want to delete this file?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-red-600 hover:text-red-900">
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Link Management Section -->
+<!--        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">-->
+<!--            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">-->
+<!--                <h2 class="text-xl font-semibold text-gray-900">Add Link Resource</h2>-->
+<!--            </div>-->
+<!--            <div class="p-6">-->
+<!--                <form id="link-resource-form" class="space-y-6">-->
+<!--                    {% csrf_token %}-->
+
+<!--                    &lt;!&ndash; Name Field &ndash;&gt;-->
+<!--                    <div>-->
+<!--                        <label for="link-name" class="block text-sm font-medium text-gray-700">-->
+<!--                            Name <span class="text-red-500">*</span>-->
+<!--                        </label>-->
+<!--                        <input type="text"-->
+<!--                               id="link-name"-->
+<!--                               name="name"-->
+<!--                               required-->
+<!--                               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"-->
+<!--                               placeholder="Enter resource name">-->
+<!--                    </div>-->
+
+<!--                    &lt;!&ndash; URL Field &ndash;&gt;-->
+<!--                    <div>-->
+<!--                        <label for="link-url" class="block text-sm font-medium text-gray-700">-->
+<!--                            URL <span class="text-red-500">*</span>-->
+<!--                        </label>-->
+<!--                        <input type="url"-->
+<!--                               id="link-url"-->
+<!--                               name="url"-->
+<!--                               required-->
+<!--                               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"-->
+<!--                               placeholder="https://example.com">-->
+<!--                    </div>-->
+
+<!--                    &lt;!&ndash; Description Field &ndash;&gt;-->
+<!--                    <div>-->
+<!--                        <label for="link-description" class="block text-sm font-medium text-gray-700">-->
+<!--                            Description-->
+<!--                        </label>-->
+<!--                        <textarea id="link-description"-->
+<!--                                  name="description"-->
+<!--                                  rows="3"-->
+<!--                                  class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"-->
+<!--                                  placeholder="Enter resource description"></textarea>-->
+<!--                    </div>-->
+
+<!--                    &lt;!&ndash; Content Type Field &ndash;&gt;-->
+<!--                    <div>-->
+<!--                        <label for="link-content-type" class="block text-sm font-medium text-gray-700">-->
+<!--                            Content Type <span class="text-red-500">*</span>-->
+<!--                        </label>-->
+<!--                        <select id="link-content-type"-->
+<!--                                name="content_type"-->
+<!--                                required-->
+<!--                                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm">-->
+<!--                            <option value="">Select content type...</option>-->
+<!--                            <option value="TEXT">Plain Text</option>-->
+<!--                            <option value="HTML">HTML</option>-->
+<!--                            <option value="MARKDOWN">Markdown</option>-->
+<!--                            <option value="DATA">Structured Data</option>-->
+<!--                        </select>-->
+<!--                    </div>-->
+
+<!--                    &lt;!&ndash; Active Status &ndash;&gt;-->
+<!--                    <div class="flex items-center">-->
+<!--                        <input type="checkbox"-->
+<!--                               id="link-is-active"-->
+<!--                               name="is_active"-->
+<!--                               class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"-->
+<!--                               checked>-->
+<!--                        <label for="link-is-active" class="ml-2 block text-sm text-gray-700">-->
+<!--                            Resource is active-->
+<!--                        </label>-->
+<!--                    </div>-->
+
+<!--                    <div class="flex justify-end">-->
+<!--                        <button type="submit"-->
+<!--                                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">-->
+<!--                            Add Link Resource-->
+<!--                        </button>-->
+<!--                    </div>-->
+<!--                </form>-->
+<!--            </div>-->
+<!--        </section>-->
+
+        <!-- Resources Management Section -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" id="manage-resources">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Bot Resources</h2>
+            </div>
+            <div class="p-6">
+                {% if resources %}
+                    <div class="space-y-4">
+                        {% for resource in resources %}
+                            <div class="border rounded-lg p-4 {% if resource.is_active %}bg-white{% else %}bg-gray-50{% endif %}">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-3">
+                                            <!-- Resource Type Icon -->
+                                            <div class="text-gray-500">
+                                                {% if resource.file %}
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                                    </svg>
+                                                {% else %}
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                                    </svg>
+                                                {% endif %}
+                                            </div>
+
+                                            <!-- Resource Name and Type -->
+                                            <div>
+                                                <h4 class="text-sm font-medium text-gray-900">{{ resource.name }}</h4>
+                                                <p class="text-xs text-gray-500">{{ resource.content_type }}</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Resource Details -->
+                                        <div class="mt-2 text-sm text-gray-500">
+                                            {% if resource.description %}
+                                                <p>{{ resource.description }}</p>
+                                            {% endif %}
+                                            <p class="text-xs">Added {{ resource.created_at|date:"M d, Y" }}</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="flex items-center space-x-4">
+                                        <!-- Activation Toggle -->
+                                        <div class="flex items-center">
+        <button
+            onclick="toggleResourceActive('{{ resource.file|yesno:'file,link' }}', {{ resource.id }}, {{ resource.is_active|lower }})"
+            class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 {% if resource.is_active %}bg-blue-600{% else %}bg-gray-200{% endif %}"
+            role="switch"
+            aria-checked="{{ resource.is_active|lower }}"
+        >
+            <span class="sr-only">Toggle active state</span>
+            <span
+                aria-hidden="true"
+                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out {% if resource.is_active %}translate-x-5{% else %}translate-x-0{% endif %}"
+            ></span>
+        </button>
+        <span class="ml-2 text-sm text-gray-600">
+            {{ resource.is_active|yesno:"Active,Inactive" }}
+        </span>
+    </div>
+
+                                        <!-- Download/View Link -->
+                                        {% if resource.file %}
+                                            <a href="{% url 'file_download' resource.id %}"
+                                               target="_blank"
+                                               class="text-blue-600 hover:text-blue-800">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                                </svg>
+                                            </a>
+                                        {% endif %}
+
+                                        <!-- Chunks Management Button -->
+                                        <button onclick="openChunksModal('{{ resource.file|yesno:'file,link' }}', {{ resource.id }}, '{{ resource.name|escapejs }}')"
+                                                class="text-gray-600 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
+                                                title="Manage Chunks">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                                            </svg>
+                                        </button>
+
+                                        <!-- Delete Button -->
+                                        <form method="post"
+                                              action="{% if resource.file %}{% url 'file_delete' resource.id %}{% else %}{% url 'link_delete' resource.id %}{% endif %}"
+                                              class="inline"
+                                              onsubmit="return confirm('Are you sure you want to delete this resource?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="text-red-600 hover:text-red-800">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-6 text-gray-500">
+                        <p>No resources added yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Platform Integration Section -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" id="integrations">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Platform Integrations</h2>
+            </div>
+            <div class="p-6">
+                <!-- Active Integrations -->
+                {% if integrations %}
+                <div class="mb-8">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Active Integrations</h3>
+                    <div class="space-y-4">
+                        {% for integration in integrations %}
+                        <div class="border rounded-lg p-4 bg-gray-50">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">{{ integration.platform_instance.platform.name }}</h4>
+                                    <p class="text-sm text-gray-600">{{ integration.platform_instance.name }}</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <form
+                                        method="post"
+                                        action="{% url 'integration_delete' pk=integration.id %}"
+                                        class="inline"
+                                        onsubmit="return confirm('Are you sure you want to remove this integration?');"
+                                    >
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-red-600 hover:text-red-800">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if web_api_key %}
+                            <div class="mt-4 p-4 bg-green-50 rounded border border-green-200 max-w-2xl">
+                                <h4 class="text-sm font-semibold text-green-800">Web API Key</h4>
+                                <div class="flex items-center space-x-2 mt-2">
+                                    <input
+                                            id="web-api-key-input"
+                                            type="text"
+                                            readonly
+                                            value="{{ web_api_key }}"
+                                            class="flex-1 rounded border border-gray-300 px-2 py-1 text-sm bg-white"
+                                    />
+                                    <button
+                                            class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                                            onclick="navigator.clipboard.writeText('{{ web_api_key }}').then(() => ToastManager.showSuccess('Copied!'))"
+                                    >
+                                        Copy
+                                    </button>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">Use this to authenticate your Web Chat widget.</p>
+                            </div>
+                        {% endif %}
+                        {% if curl_example %}
+                            <div class="mt-4 p-4 bg-blue-50 rounded border border-blue-200 max-w-2xl">
+                                <h4 class="text-sm font-semibold text-blue-800">Test with Example cURL Request</h4>
+                                <pre class="mt-2 bg-white border border-gray-300 rounded text-sm p-3 overflow-x-auto">{{ curl_example }}</pre>
+                                <button
+                                        class="mt-2 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                                        onclick="navigator.clipboard.writeText(`{{ curl_example|escapejs }}`).then(() => ToastManager.showSuccess('Copied!'))">
+                                    Copy cURL to Clipboard
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Add New Integration -->
+                <div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Integration</h3>
+                    {% if available_platform_instances %}
+                        <form method="post" class="space-y-6" action="{% url 'integration_add' bot.id %}">
+                            {% csrf_token %}
+
+                            <!-- Platform Instance Selection -->
+                            <div>
+                                <label for="platform_instance" class="block text-sm font-medium text-gray-700">
+                                    Select Platform Instance
+                                </label>
+                                <div class="mt-1">
+                                    <select name="platform_instance" id="platform_instance" required
+                                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                        <option value="">Choose an instance...</option>
+                                        {% for instance in available_platform_instances %}
+                                        <option value="{{ instance.id }}">
+                                            {{ instance.platform.name }} - {{ instance.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit"
+                                        class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                    Add Integration
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="rounded-md bg-gray-50 p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-gray-800">No Available Instances</h3>
+                                    <div class="mt-2 text-sm text-gray-600">
+                                        <p>All your platform instances are currently integrated with other bots or you haven't created any instances yet.</p>
+                                        <p class="mt-2">
+                                            <a href="{% url 'platform_instance_create' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                                                Create a new platform instance
+                                            </a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast Messages -->
+        <div id="toast-container" class="fixed bottom-4 right-4 z-50"></div>
+    </div>
+</div>
+
+
+<button id="chatbot-toggle" class="fixed bottom-6 right-6 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center transition-colors">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+    </svg>
+</button>
+
+<!-- Chat Window -->
+<div id="chatbot-window" class="hidden fixed bottom-24 right-6 w-96 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden">
+    <!-- Chat Header -->
+    <div class="px-4 py-3 bg-blue-600 text-white flex items-center justify-between">
+        <h3 class="text-lg font-medium">Chat with Bot</h3>
+        <button id="chatbot-close" class="text-white hover:text-gray-200 focus:outline-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chatbot-messages" class="h-96 p-4 overflow-y-auto space-y-3">
+        <!-- Messages will be inserted here -->
+    </div>
+
+    <!-- Chat Input -->
+    <form id="chatbot-form" class="border-t border-gray-200 p-4 bg-gray-50">
+        <div class="flex space-x-3">
+            <input type="text" id="chatbot-input" class="flex-1 rounded-md border border-gray-300 shadow-sm px-4 py-2 text-sm focus:ring-blue-500 focus:border-blue-500" placeholder="Type your message...">
+            <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                Send
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block css %}
+<style>
+    /* Clean, simple form styling */
+    input[type="text"], textarea, select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+        background-color: white;
+        transition: border-color 0.2s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+        font-family: inherit;
+    }
+
+    #id_description {
+        min-height: 100px;
+    }
+
+    #id_system_prompt {
+        min-height: 120px;
+    }
+
+    #id_first_message {
+        min-height: 100px;
+    }
+
+    /* Labels */
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Field spacing */
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    /* Help text */
+    .help-text {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.4;
+    }
+
+    /* Error text */
+    .error-text {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #dc2626;
+        font-weight: 500;
+    }
+
+    /* Checkboxes */
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .checkbox-item:hover {
+        background-color: #f9fafb;
+        border-color: #d1d5db;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        margin-right: 8px;
+        width: 16px;
+        height: 16px;
+        accent-color: #3b82f6;
+    }
+
+    .checkbox-item label {
+        font-size: 14px;
+        color: #374151;
+        cursor: pointer;
+        margin: 0;
+        flex: 1;
+    }
+
+    /* Required asterisk */
+    .required {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    /* Button */
+    .btn-save {
+        background-color: #3b82f6;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-save:hover {
+        background-color: #2563eb;
+    }
+
+    .btn-save:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Section styling */
+    .section-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .section-header {
+        background-color: #f8fafc;
+        padding: 20px 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .section-content {
+        padding: 24px;
+    }
+
+    /* File drop zone */
+    #file-drop-zone {
+        border: 2px dashed #d1d5db;
+        border-radius: 8px;
+    }
+
+    #file-drop-zone.dragging {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 640px) {
+        .checkbox-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-content {
+            padding: 16px;
+        }
+
+        .section-header {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block script %}
+<!-- File Upload Management -->
+<script>
+const FileUploadManager = {
+    init() {
+        this.fileDropZone = document.getElementById('file-drop-zone');
+        this.fileInput = document.getElementById('file-input');
+        this.fileNameList = document.getElementById('file-name-list');
+        this.uploadButton = document.getElementById('upload-button');
+        this.uploadForm = document.getElementById('file-upload-form');
+
+        if (!this.validateElements()) return;
+
+        this.initializeEventListeners();
+        console.log('File Upload Manager initialized');
+    },
+
+    validateElements() {
+        const elements = {
+            fileDropZone: this.fileDropZone,
+            fileInput: this.fileInput,
+            fileNameList: this.fileNameList,
+            uploadButton: this.uploadButton,
+            uploadForm: this.uploadForm
+        };
+
+        console.log('Elements found:', Object.fromEntries(
+            Object.entries(elements).map(([k, v]) => [k, !!v])
+        ));
+
+        return Object.values(elements).every(Boolean);
+    },
+
+    ALLOWED_EXTENSIONS: ['.pdf', '.txt', '.md', '.doc', '.docx'],
+    MAX_FILE_SIZE: 10, // MB
+
+    createFileListItem(fileName, errorMessage = null, isError = false) {
+        const div = document.createElement('div');
+        div.className = `flex items-center space-x-2 text-sm p-2 ${isError ? 'bg-red-50' : 'bg-green-50'} rounded`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = isError ? 'text-red-600' : 'text-green-700';
+        nameSpan.textContent = fileName;
+        div.appendChild(nameSpan);
+
+        if (errorMessage) {
+            const errorSpan = document.createElement('span');
+            errorSpan.className = 'text-red-600 text-xs';
+            errorSpan.textContent = ` (${errorMessage})`;
+            div.appendChild(errorSpan);
+        }
+
+        return div;
+    },
+
+    handleFiles(files) {
+        this.fileNameList.innerHTML = '';
+        let validFiles = true;
+
+        if (!files?.length) {
+            this.uploadButton.disabled = true;
+            return;
+        }
+
+        for (const file of files) {
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            const fileSize = file.size / (1024 * 1024);
+
+            const listItem = this.createFileListItem(
+                file.name,
+                !this.ALLOWED_EXTENSIONS.includes(ext.toLowerCase()) ? 'Invalid file type' :
+                fileSize > this.MAX_FILE_SIZE ? 'File too large (max 10MB)' : null,
+                !this.ALLOWED_EXTENSIONS.includes(ext.toLowerCase()) || fileSize > this.MAX_FILE_SIZE
+            );
+            this.fileNameList.appendChild(listItem);
+
+            if (!this.ALLOWED_EXTENSIONS.includes(ext.toLowerCase()) || fileSize > this.MAX_FILE_SIZE) {
+                validFiles = false;
+            }
+        }
+
+        this.uploadButton.disabled = !validFiles;
+
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = `mt-4 p-2 text-sm rounded ${validFiles ? 'bg-green-50 text-green-700' : 'bg-yellow-50 text-yellow-700'}`;
+        feedbackDiv.textContent = validFiles ? '✅ Files are ready to upload' : '⚠ Please check file requirements';
+        this.fileNameList.appendChild(feedbackDiv);
+
+        return validFiles;
+    },
+
+    initializeEventListeners() {
+        // Drag and drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            this.fileDropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            this.fileDropZone.addEventListener(eventName, () => {
+                this.fileDropZone.classList.add('border-blue-500', 'bg-blue-50');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            this.fileDropZone.addEventListener(eventName, () => {
+                this.fileDropZone.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+        });
+
+        this.fileDropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files.length) {
+                this.fileInput.files = e.dataTransfer.files;
+                this.handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        this.fileInput.addEventListener('change', () => {
+            this.handleFiles(this.fileInput.files);
+        });
+
+        this.uploadForm.addEventListener('submit', this.handleFormSubmit.bind(this));
+    },
+
+    async handleFormSubmit(e) {
+        e.preventDefault();
+
+        const files = this.fileInput.files;
+
+        if (!files.length) {
+            ToastManager.showError('Please select files to upload');
+            return;
+        }
+
+        const formData = new FormData();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        formData.append('csrfmiddlewaretoken', csrfToken);
+
+        for (const file of files) {
+            formData.append('files', file);
+        }
+
+        this.uploadButton.disabled = true;
+        this.uploadButton.textContent = 'Uploading...';
+
+        try {
+            const botId = {{ bot.id }};
+            const uploadUrl = `/bots/${botId}/upload/`;
+
+            const response = await fetch(uploadUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                }
+            });
+
+
+            const text = await response.text();  // first grab raw text
+
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (parseError) {
+                throw new Error("Upload response was not valid JSON");
+            }
+
+
+            if (result.status === 'success') {
+                ToastManager.showSuccess('✅ Files uploaded');
+                this.fileInput.value = '';
+                this.fileNameList.innerHTML = '';
+                this.uploadButton.disabled = true;
+                setTimeout(() => window.location.reload(), 1000);
+            } else if (result.error_type === 'duplicate_files') {
+                this.handleDuplicateFiles(result.duplicate_files, result.message);
+            } else {
+                throw new Error(result.errors?.message || result.errors?.details || result.message || 'Upload failed');
+            }
+        } catch (error) {
+            ToastManager.showError(error.message || 'Upload failed. Please try again.');
+        } finally {
+            this.uploadButton.disabled = false;
+            this.uploadButton.textContent = 'Upload Files';
+        }
+    },
+
+    handleDuplicateFiles(duplicateFiles, message) {
+        const duplicateList = duplicateFiles.map(file => `• ${file}`).join('\n');
+        const dialogMessage = `${message}\n\nDuplicate files:\n${duplicateList}\n\nPlease rename these files and try uploading again.`;
+        
+        // Show alert dialog
+        alert(dialogMessage);
+        
+        // Clear file input so user can select renamed files
+        this.fileInput.value = '';
+        this.fileNameList.innerHTML = '';
+        this.uploadButton.disabled = true;
+        
+        // Show error message in the file list area
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'mt-4 p-3 bg-red-50 border border-red-200 rounded text-sm';
+        errorDiv.innerHTML = `
+            <div class="text-red-700 font-medium mb-2">⚠️ Duplicate Files Found</div>
+            <div class="text-red-600 mb-2">${message}</div>
+            <div class="text-red-600">
+                <strong>Duplicate files:</strong>
+                <ul class="list-disc ml-5 mt-1">
+                    ${duplicateFiles.map(file => `<li>${file}</li>`).join('')}
+                </ul>
+            </div>
+            <div class="text-red-600 mt-2">
+                <strong>Solution:</strong> Rename these files and try uploading again.
+            </div>
+        `;
+        this.fileNameList.appendChild(errorDiv);
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => FileUploadManager.init());
+</script>
+
+<!-- Link Management -->
+<script>
+const LinkResourceManager = {
+    init() {
+        this.form = document.getElementById('link-resource-form');
+        if (!this.form) return;
+
+        this.form.addEventListener('submit', this.handleSubmit.bind(this));
+        console.log('Link Resource Manager initialized');
+    },
+
+    async handleSubmit(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this.form);
+        const data = Object.fromEntries(formData.entries());
+
+        // Add boolean conversion for checkbox
+        data.is_active = formData.get('is_active') === 'on';
+
+        try {
+            const botId = window.location.pathname.split('/')[2];
+            const response = await fetch(`/bots/${botId}/link-resource/add/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                ToastManager.showSuccess('Link resource added successfully!');
+                this.form.reset();
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                throw new Error(result.errors?.message || result.errors?.details || 'Failed to add link resource');
+            }
+        } catch (error) {
+            console.error('Link resource error:', error);
+            ToastManager.showError(error.message || 'Failed to add link resource. Please try again.');
+        }
+    },
+
+    validateUrl(url) {
+        try {
+            new URL(url);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => LinkResourceManager.init());
+</script>
+
+<!-- Resource Management -->
+<script>
+const ResourceManager = {
+    async toggleResourceActive(resourceType, resourceId, currentState) {
+        try {
+            const response = await fetch(`/bots/resource/${resourceType}/${resourceId}/toggle-active/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: JSON.stringify({
+                    is_active: !currentState
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to update resource status');
+            }
+
+            // Refresh the page to show updated status
+            window.location.reload();
+        } catch (error) {
+            console.error('Error:', error);
+            ToastManager.showError('Failed to update resource status');
+        }
+    },
+
+    copyToClipboard(text) {
+        navigator.clipboard.writeText(text)
+            .then(() => ToastManager.showSuccess('Copied to clipboard!'))
+            .catch(err => {
+                console.error('Failed to copy:', err);
+                ToastManager.showError('Failed to copy to clipboard');
+            });
+    }
+};
+
+// Make toggleResourceActive globally available
+window.toggleResourceActive = ResourceManager.toggleResourceActive;
+window.copyToClipboard = ResourceManager.copyToClipboard;
+</script>
+
+<!-- Chatbot Management -->
+<script>
+const ChatManager = {
+    init() {
+        this.chatbotToggle = document.getElementById('chatbot-toggle');
+        this.chatbotWindow = document.getElementById('chatbot-window');
+        this.chatbotClose = document.getElementById('chatbot-close');
+        this.chatbotForm = document.getElementById('chatbot-form');
+        this.chatbotInput = document.getElementById('chatbot-input');
+        this.chatbotMessages = document.getElementById('chatbot-messages');
+
+        this.initializeEventListeners();
+    },
+
+    initializeEventListeners() {
+        this.chatbotToggle.addEventListener('click', () => {
+            this.chatbotWindow.classList.toggle('hidden');
+        });
+
+        this.chatbotClose.addEventListener('click', () => {
+            this.chatbotWindow.classList.add('hidden');
+        });
+
+        this.chatbotForm.addEventListener('submit', this.handleSubmit.bind(this));
+    },
+
+    addMessage(sender, text) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+        const messageBubble = document.createElement('div');
+        messageBubble.className = sender === 'user'
+            ? 'bg-blue-600 text-white rounded-lg py-2 px-4 max-w-[75%]'
+            : 'bg-gray-100 text-gray-900 rounded-lg py-2 px-4 max-w-[75%]';
+        messageBubble.textContent = text;
+
+        messageDiv.appendChild(messageBubble);
+        this.chatbotMessages.appendChild(messageDiv);
+        this.chatbotMessages.scrollTop = this.chatbotMessages.scrollHeight;
+    },
+
+    async handleSubmit(e) {
+        e.preventDefault();
+
+        const userMessage = this.chatbotInput.value.trim();
+        if (!userMessage) return;
+
+        this.addMessage('user', userMessage);
+        this.chatbotInput.value = '';
+
+        await this.fetchBotResponse(userMessage);
+    },
+
+    async fetchBotResponse(userMessage) {
+        const botId = {{ bot.id }};
+
+        try {
+            const response = await fetch("{% url 'chatbot_response' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: JSON.stringify({
+                    message: userMessage,
+                    bot_id: botId
+                })
+            });
+
+            const data = await response.json();
+            this.addMessage('bot', data.response || "Sorry, I couldn't understand that.");
+        } catch (error) {
+            console.error('Error:', error);
+            this.addMessage('bot', 'Sorry, there was an error processing your message.');
+        }
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => ChatManager.init());
+</script>
+
+<!-- Chunks Management Modal -->
+<div id="chunksModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 hidden">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="chunksModalTitle" class="text-lg font-medium text-gray-900">Manage Chunks</h3>
+                <button onclick="closeChunksModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="chunksLoading" class="text-center py-8 hidden">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                <p class="mt-2 text-gray-600">Loading chunks...</p>
+            </div>
+            
+            <!-- Chunks List -->
+            <div id="chunksList" class="space-y-4 max-h-96 overflow-y-auto">
+                <!-- Chunks will be loaded here -->
+            </div>
+            
+            <!-- Empty State -->
+            <div id="chunksEmpty" class="text-center py-8 hidden">
+                <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <p class="text-gray-500">No chunks found for this resource.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chunks Management JavaScript -->
+<script>
+const ChunksManager = {
+    currentResourceId: null,
+    currentResourceType: null,
+    currentResourceName: null,
+
+    init() {
+        window.openChunksModal = this.openModal.bind(this);
+        window.closeChunksModal = this.closeModal.bind(this);
+        window.updateChunk = this.updateChunk.bind(this);
+        window.deleteChunk = this.deleteChunk.bind(this);
+        window.toggleChunkEdit = this.toggleChunkEdit.bind(this);
+    },
+
+    async openModal(resourceType, resourceId, resourceName) {
+        this.currentResourceType = resourceType;
+        this.currentResourceId = resourceId;
+        this.currentResourceName = resourceName;
+        
+        document.getElementById('chunksModalTitle').textContent = `Manage Chunks: ${resourceName}`;
+        document.getElementById('chunksModal').classList.remove('hidden');
+        
+        await this.loadChunks();
+    },
+
+    closeModal() {
+        document.getElementById('chunksModal').classList.add('hidden');
+        this.currentResourceId = null;
+        this.currentResourceType = null;
+        this.currentResourceName = null;
+    },
+
+    async loadChunks() {
+        const loadingEl = document.getElementById('chunksLoading');
+        const listEl = document.getElementById('chunksList');
+        const emptyEl = document.getElementById('chunksEmpty');
+        
+        // Show loading
+        loadingEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        emptyEl.classList.add('hidden');
+        
+        try {
+            const response = await fetch(`/bots/resource/${this.currentResourceType}/${this.currentResourceId}/chunks/`);
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                this.renderChunks(data.chunks);
+            } else {
+                throw new Error(data.message || 'Failed to load chunks');
+            }
+        } catch (error) {
+            console.error('Error loading chunks:', error);
+            ToastManager.showError('Failed to load chunks');
+            this.closeModal();
+        } finally {
+            loadingEl.classList.add('hidden');
+        }
+    },
+
+    renderChunks(chunks) {
+        const listEl = document.getElementById('chunksList');
+        const emptyEl = document.getElementById('chunksEmpty');
+        
+        if (chunks.length === 0) {
+            emptyEl.classList.remove('hidden');
+            return;
+        }
+        
+        listEl.innerHTML = chunks.map(chunk => `
+            <div id="chunk-${chunk.id}" class="border rounded-lg p-4 bg-gray-50">
+                <div class="flex items-start justify-between mb-2">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="text-sm font-medium text-gray-700">Chunk #${chunk.chunk_index}</span>
+                            <span class="text-xs text-gray-500">UUID: ${chunk.uuid}</span>
+                            ${chunk.source_page ? `<span class="text-xs text-gray-500">Page: ${chunk.source_page}</span>` : ''}
+                        </div>
+                        
+                        <!-- View Mode -->
+                        <div id="chunk-view-${chunk.id}" class="text-sm text-gray-900">
+                            <div class="mb-3">
+                                <strong class="text-gray-700">Text:</strong>
+                                <p class="whitespace-pre-wrap mt-1">${this.escapeHtml(chunk.text)}</p>
+                            </div>
+                            
+                            ${chunk.questions && chunk.questions.length > 0 ? `
+                                <div class="mb-3">
+                                    <strong class="text-gray-700">Related Questions:</strong>
+                                    <ul class="list-disc list-inside mt-1 text-gray-600">
+                                        ${chunk.questions.map(q => `<li>${this.escapeHtml(q)}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${(() => {
+                                const normalizedEntities = this.normalizeEntities(chunk.entities);
+                                return normalizedEntities.length > 0 ? `
+                                    <div class="mb-3">
+                                        <strong class="text-gray-700">Related Entities:</strong>
+                                        <div class="flex flex-wrap gap-1 mt-1">
+                                            ${normalizedEntities.map(e => `<span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">${this.escapeHtml(e)}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                ` : '';
+                            })()}
+                        </div>
+                        
+                        <!-- Edit Mode -->
+                        <div id="chunk-edit-${chunk.id}" class="hidden">
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="chunk-textarea-${chunk.id}" class="block text-sm font-medium text-gray-700 mb-1">Text Content</label>
+                                    <textarea id="chunk-textarea-${chunk.id}" 
+                                              class="w-full p-3 border border-gray-300 rounded-md resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                              rows="6">${this.escapeHtml(chunk.text)}</textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="chunk-questions-${chunk.id}" class="block text-sm font-medium text-gray-700 mb-1">Related Questions</label>
+                                    <textarea id="chunk-questions-${chunk.id}" 
+                                              class="w-full p-3 border border-gray-300 rounded-md resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                              rows="3"
+                                              placeholder="Enter one question per line...">${(chunk.questions || []).join('\\n')}</textarea>
+                                    <p class="text-xs text-gray-500 mt-1">Enter one question per line</p>
+                                </div>
+                                
+                                <div>
+                                    <label for="chunk-entities-${chunk.id}" class="block text-sm font-medium text-gray-700 mb-1">Related Entities</label>
+                                    <textarea id="chunk-entities-${chunk.id}" 
+                                              class="w-full p-3 border border-gray-300 rounded-md resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                              rows="2"
+                                              placeholder="Enter one entity per line...">${this.normalizeEntities(chunk.entities).join('\\n')}</textarea>
+                                    <p class="text-xs text-gray-500 mt-1">Enter one entity per line</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 flex space-x-2">
+                                <button onclick="updateChunk(${chunk.id})" 
+                                        class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+                                    Save
+                                </button>
+                                <button onclick="toggleChunkEdit(${chunk.id}, false)" 
+                                        class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2 ml-4">
+                        <button onclick="toggleChunkEdit(${chunk.id}, true)" 
+                                id="edit-btn-${chunk.id}"
+                                class="text-blue-600 hover:text-blue-800 p-1 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                title="Edit chunk">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                        </button>
+                        <button onclick="deleteChunk(${chunk.id})" 
+                                class="text-red-600 hover:text-red-800 p-1 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
+                                title="Delete chunk">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="text-xs text-gray-500">
+                    Created: ${new Date(chunk.created_at).toLocaleString()}
+                    ${chunk.updated_at !== chunk.created_at ? `| Updated: ${new Date(chunk.updated_at).toLocaleString()}` : ''}
+                </div>
+            </div>
+        `).join('');
+        
+        listEl.classList.remove('hidden');
+    },
+
+    toggleChunkEdit(chunkId, editMode) {
+        const viewEl = document.getElementById(`chunk-view-${chunkId}`);
+        const editEl = document.getElementById(`chunk-edit-${chunkId}`);
+        const editBtn = document.getElementById(`edit-btn-${chunkId}`);
+        
+        if (editMode) {
+            viewEl.classList.add('hidden');
+            editEl.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+        } else {
+            viewEl.classList.remove('hidden');
+            editEl.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+        }
+    },
+
+    async updateChunk(chunkId) {
+        const textarea = document.getElementById(`chunk-textarea-${chunkId}`);
+        const questionsArea = document.getElementById(`chunk-questions-${chunkId}`);
+        const entitiesArea = document.getElementById(`chunk-entities-${chunkId}`);
+        
+        const newText = textarea.value.trim();
+        const questionsText = questionsArea.value.trim();
+        const entitiesText = entitiesArea.value.trim();
+        
+        if (!newText) {
+            ToastManager.showError('Chunk text cannot be empty');
+            return;
+        }
+        
+        // Parse questions and entities from textarea (one per line)
+        const questions = questionsText ? questionsText.split('\n').map(q => q.trim()).filter(q => q) : [];
+        const entities = entitiesText ? entitiesText.split('\n').map(e => e.trim()).filter(e => e) : [];
+        
+        try {
+            const response = await fetch(`/bots/chunk/${chunkId}/update/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: JSON.stringify({ 
+                    text: newText,
+                    questions: questions,
+                    entities: entities
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                // Update the view with new data
+                const chunk = data.chunk;
+                let viewHtml = `
+                    <div class="mb-3">
+                        <strong class="text-gray-700">Text:</strong>
+                        <p class="whitespace-pre-wrap mt-1">${this.escapeHtml(chunk.text)}</p>
+                    </div>
+                `;
+                
+                if (chunk.questions && chunk.questions.length > 0) {
+                    viewHtml += `
+                        <div class="mb-3">
+                            <strong class="text-gray-700">Related Questions:</strong>
+                            <ul class="list-disc list-inside mt-1 text-gray-600">
+                                ${chunk.questions.map(q => `<li>${this.escapeHtml(q)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+                
+                const normalizedEntities = this.normalizeEntities(chunk.entities);
+                if (normalizedEntities.length > 0) {
+                    viewHtml += `
+                        <div class="mb-3">
+                            <strong class="text-gray-700">Related Entities:</strong>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                ${normalizedEntities.map(e => `<span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">${this.escapeHtml(e)}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById(`chunk-view-${chunkId}`).innerHTML = viewHtml;
+                
+                this.toggleChunkEdit(chunkId, false);
+                ToastManager.showSuccess('Chunk updated successfully');
+            } else {
+                throw new Error(data.message || 'Failed to update chunk');
+            }
+        } catch (error) {
+            console.error('Error updating chunk:', error);
+            ToastManager.showError(error.message || 'Failed to update chunk');
+        }
+    },
+
+    async deleteChunk(chunkId) {
+        if (!confirm('Are you sure you want to delete this chunk? This action cannot be undone.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/bots/chunk/${chunkId}/delete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                document.getElementById(`chunk-${chunkId}`).remove();
+                ToastManager.showSuccess('Chunk deleted successfully');
+                
+                // Check if this was the last chunk
+                const remainingChunks = document.querySelectorAll('#chunksList > div[id^="chunk-"]');
+                if (remainingChunks.length === 0) {
+                    document.getElementById('chunksEmpty').classList.remove('hidden');
+                }
+            } else {
+                throw new Error(data.message || 'Failed to delete chunk');
+            }
+        } catch (error) {
+            console.error('Error deleting chunk:', error);
+            ToastManager.showError(error.message || 'Failed to delete chunk');
+        }
+    },
+
+    escapeHtml(unsafe) {
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    },
+    
+    normalizeEntities(entities) {
+        if (!entities) return [];
+        if (Array.isArray(entities)) return entities;
+        // If it's a string with newlines, split it
+        if (typeof entities === 'string') {
+            return entities.split('\n').map(e => e.trim()).filter(e => e);
+        }
+        return [];
+    },
+    
+    normalizeQuestions(questions) {
+        if (!questions) return [];
+        if (Array.isArray(questions)) return questions;
+        // If it's a string with newlines, split it
+        if (typeof questions === 'string') {
+            return questions.split('\n').map(q => q.trim()).filter(q => q);
+        }
+        return [];
+    }
+};
+
+// Initialize chunks manager
+document.addEventListener('DOMContentLoaded', () => ChunksManager.init());
+</script>
+
+<!-- Toast Notifications -->
+<script>
+const ToastManager = {
+    showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-6 py-3 rounded shadow-lg transition-opacity duration-300`;
+        toast.textContent = message;
+
+        const container = document.getElementById('toast-container');
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
+    },
+
+    showSuccess(message) {
+        this.showToast(message, 'success');
+    },
+
+    showError(message) {
+        this.showToast(message, 'error');
+    }
+};
+</script>
+{% endblock %}

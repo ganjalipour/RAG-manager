@@ -1,0 +1,74 @@
+<!-- templates/bots/bot_integration.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">Configure Integration: {{ bot.name }}</h1>
+        <a href="{% url 'bot_edit' bot.id %}" class="text-gray-600 hover:text-gray-900 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to Bot
+        </a>
+    </div>
+
+    <!-- Integration Form -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">Integration Settings</h2>
+        </div>
+        <div class="p-6">
+            <form method="post" id="integration-form" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Platform Instance Selection -->
+                <div>
+                    <label for="{{ form.platform_instance.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        Platform Instance
+                    </label>
+                    <div class="mt-1">
+                        {{ form.platform_instance }}
+                        {% if form.platform_instance.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.platform_instance.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Dynamic Credential Fields -->
+                <div id="credential-fields" class="space-y-4">
+                    <!-- Will be populated via JavaScript -->
+                </div>
+
+                <!-- Custom Config -->
+                <div>
+                    <label for="{{ form.custom_config.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        Additional Configuration
+                    </label>
+                    <div class="mt-1">
+                        {{ form.custom_config }}
+                        {% if form.custom_config.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.custom_config.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4 border-t border-gray-200">
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        Save Integration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+{{ block.super }}
+<script>
+    // Include the platform integration JavaScript code here
+    {{ platform_integration_js|safe }}
+</script>
+{% endblock %}

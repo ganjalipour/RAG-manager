@@ -1,0 +1,492 @@
+<!-- templates/bots/bot_create.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header Section -->
+    <div class="mb-8 flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">Create New Bot</h1>
+        <a href="{% url 'bot_list' %}"
+           class="text-gray-600 hover:text-gray-900 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to List
+        </a>
+    </div>
+
+    <!-- Feedback Messages -->
+    {% if messages %}
+        <div class="mb-6 space-y-2" role="alert" aria-live="polite">
+            {% for message in messages %}
+                <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200{% else %}bg-red-50 text-red-800 border border-red-200{% endif %}">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            {% if message.tags == 'success' %}
+                                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            {% else %}
+                                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                </svg>
+                            {% endif %}
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm">{{ message }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Bot Creation Form -->
+    <form method="post" class="bg-white p-6 rounded-lg shadow border border-gray-200">
+        {% csrf_token %}
+
+        <!-- Template Selection -->
+        <div class="form-group">
+            <label for="{{ form.template.id_for_label }}" class="form-label">
+                Choose Template {% if form.template.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.template }}
+            {% if form.template.errors %}
+                <div class="error-text">{{ form.template.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.template.help_text %}
+                <div class="help-text">{{ form.template.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Name Field -->
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}" class="form-label">
+                Bot Name {% if form.name.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="error-text">{{ form.name.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.name.help_text %}
+                <div class="help-text">{{ form.name.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Company Name Field -->
+        <div class="form-group">
+            <label for="{{ form.company_name.id_for_label }}" class="form-label">
+                Company Name {% if form.company_name.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.company_name }}
+            {% if form.company_name.errors %}
+                <div class="error-text">{{ form.company_name.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.company_name.help_text %}
+                <div class="help-text">{{ form.company_name.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Description Field -->
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}" class="form-label">
+                Description {% if form.description.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="error-text">{{ form.description.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.description.help_text %}
+                <div class="help-text">{{ form.description.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Default Language Field -->
+        <div class="form-group">
+            <label for="{{ form.default_language.id_for_label }}" class="form-label">
+                Default Language {% if form.default_language.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.default_language }}
+            {% if form.default_language.errors %}
+                <div class="error-text">{{ form.default_language.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.default_language.help_text %}
+                <div class="help-text">{{ form.default_language.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Additional Languages Field -->
+        <div class="form-group">
+            <label class="form-label">
+                Additional Languages (Optional)
+            </label>
+            <div class="checkbox-grid">
+                {% for choice_value, choice_label in form.additional_languages.field.choices %}
+                <div class="checkbox-item">
+                    <input type="checkbox" 
+                           id="id_additional_languages_{{ forloop.counter0 }}"
+                           name="additional_languages" 
+                           value="{{ choice_value }}"
+                           {% if choice_value in form.additional_languages.value %}checked{% endif %}>
+                    <label for="id_additional_languages_{{ forloop.counter0 }}">
+                        {{ choice_label }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            {% if form.additional_languages.errors %}
+                <div class="error-text">{{ form.additional_languages.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.additional_languages.help_text %}
+                <div class="help-text">{{ form.additional_languages.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- System Prompt Field -->
+        <div class="form-group">
+            <label for="{{ form.system_prompt.id_for_label }}" class="form-label">
+                System Prompt {% if form.system_prompt.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.system_prompt }}
+            {% if form.system_prompt.errors %}
+                <div class="error-text">{{ form.system_prompt.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.system_prompt.help_text %}
+                <div class="help-text">{{ form.system_prompt.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- First Message Field -->
+        <div class="form-group">
+            <label for="{{ form.first_message.id_for_label }}" class="form-label">
+                First Message {% if form.first_message.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            {{ form.first_message }}
+            {% if form.first_message.errors %}
+                <div class="error-text">{{ form.first_message.errors|join:", " }}</div>
+            {% endif %}
+            {% if form.first_message.help_text %}
+                <div class="help-text">{{ form.first_message.help_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Form Actions -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+            <a href="{% url 'bot_list' %}" class="btn-secondary">
+                Cancel
+            </a>
+            <button type="submit" class="btn-primary">
+                Create Bot
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block css %}
+<style>
+    /* Clean, simple form styling */
+    input[type="text"], textarea, select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+        background-color: white;
+        transition: border-color 0.2s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+        font-family: inherit;
+    }
+
+    #id_description {
+        min-height: 100px;
+    }
+
+    #id_system_prompt {
+        min-height: 120px;
+    }
+
+    #id_first_message {
+        min-height: 100px;
+    }
+
+    /* Labels */
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Field spacing */
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    /* Help text */
+    .help-text {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.4;
+    }
+
+    /* Error text */
+    .error-text {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #dc2626;
+        font-weight: 500;
+    }
+
+    /* Checkboxes */
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .checkbox-item:hover {
+        background-color: #f9fafb;
+        border-color: #d1d5db;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        margin-right: 8px;
+        width: 16px;
+        height: 16px;
+        accent-color: #3b82f6;
+    }
+
+    .checkbox-item label {
+        font-size: 14px;
+        color: #374151;
+        cursor: pointer;
+        margin: 0;
+        flex: 1;
+    }
+
+    /* Required asterisk */
+    .required {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+        background-color: #3b82f6;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        background-color: #2563eb;
+    }
+
+    .btn-primary:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+        color: #6b7280;
+        text-decoration: none;
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+        color: #374151;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 640px) {
+        .checkbox-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block script %}
+<script>
+// Template auto-fill functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const templateSelect = document.getElementById('id_template');
+    
+    // Build template data from Django queryset
+    const templateData = {
+        {% for template in form.template.field.queryset %}
+        '{{ template.pk }}': {
+            'system_prompt': `{{ template.system_prompt|escapejs }}`,
+            'first_message': `{{ template.first_message|escapejs }}`,
+            'description': `{{ template.description|escapejs }}`,
+            'default_language': '{{ template.default_language }}',
+            'response_style': '{{ template.response_style }}'
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+    
+    // Debug: Log available template data
+    console.log('Available templates:', templateData);
+    console.log('Template select element:', templateSelect);
+    console.log('Number of available templates:', Object.keys(templateData).length);
+    
+    // Check if templates were loaded
+    if (Object.keys(templateData).length === 0) {
+        console.warn('No templates found! Make sure to run: python manage.py populate_bot_templates');
+        
+        // Show a notice to the user
+        const notice = document.createElement('div');
+        notice.innerHTML = `
+            <strong>ℹ️ No templates available</strong><br>
+            Templates will auto-populate as you use the system.
+        `;
+        notice.style.cssText = `
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 16px;
+            color: #92400e;
+            font-size: 14px;
+        `;
+        
+        // Insert notice after the template field
+        const templateField = templateSelect.closest('.form-group');
+        if (templateField) {
+            templateField.appendChild(notice);
+        }
+    }
+    
+    if (templateSelect) {
+        // Add change event listener
+        templateSelect.addEventListener('change', function() {
+            const selectedTemplateId = this.value;
+            console.log('Selected template ID:', selectedTemplateId);
+            
+            if (selectedTemplateId && templateData[selectedTemplateId]) {
+                const template = templateData[selectedTemplateId];
+                console.log('Template data:', template);
+                
+                // Get form fields
+                const systemPromptField = document.getElementById('id_system_prompt');
+                const firstMessageField = document.getElementById('id_first_message');
+                const descriptionField = document.getElementById('id_description');
+                const defaultLanguageField = document.getElementById('id_default_language');
+                
+                console.log('Form fields found:', {
+                    systemPrompt: !!systemPromptField,
+                    firstMessage: !!firstMessageField,
+                    description: !!descriptionField,
+                    defaultLanguage: !!defaultLanguageField
+                });
+                
+                // Fill in the form fields
+                if (systemPromptField && template.system_prompt) {
+                    systemPromptField.value = template.system_prompt;
+                    console.log('Filled system prompt');
+                }
+                if (firstMessageField && template.first_message) {
+                    firstMessageField.value = template.first_message;
+                    console.log('Filled first message');
+                }
+                if (descriptionField && template.description) {
+                    descriptionField.value = template.description;
+                    console.log('Filled description');
+                }
+                if (defaultLanguageField && template.default_language) {
+                    defaultLanguageField.value = template.default_language;
+                    console.log('Set default language to:', template.default_language);
+                }
+                
+                // Show visual feedback that fields were auto-filled
+                const fields = [systemPromptField, firstMessageField, descriptionField, defaultLanguageField];
+                fields.forEach(field => {
+                    if (field && field.value) {
+                        field.style.backgroundColor = '#f0f9ff';
+                        field.style.transition = 'background-color 0.3s ease';
+                        setTimeout(() => {
+                            field.style.backgroundColor = '';
+                        }, 2000);
+                    }
+                });
+                
+                // Show success message
+                const successMessage = document.createElement('div');
+                successMessage.innerHTML = `✓ Template "${templateSelect.options[templateSelect.selectedIndex].text}" applied successfully!`;
+                successMessage.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #10b981;
+                    color: white;
+                    padding: 12px 16px;
+                    border-radius: 6px;
+                    font-size: 14px;
+                    z-index: 1000;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                `;
+                document.body.appendChild(successMessage);
+                setTimeout(() => {
+                    if (successMessage.parentNode) {
+                        successMessage.parentNode.removeChild(successMessage);
+                    }
+                }, 3000);
+                
+            } else if (selectedTemplateId) {
+                console.warn('Template data not found for ID:', selectedTemplateId);
+                console.log('Available template IDs:', Object.keys(templateData));
+            } else {
+                // Clear fields when "Select a template" is chosen
+                const fields = [
+                    document.getElementById('id_system_prompt'),
+                    document.getElementById('id_first_message'),
+                    document.getElementById('id_description')
+                ];
+                fields.forEach(field => {
+                    if (field) {
+                        field.value = '';
+                    }
+                });
+                console.log('Cleared form fields');
+            }
+        });
+    } else {
+        console.error('Template select element not found!');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+runtime: python310
+env: standard
+entrypoint: gunicorn chatbot_manager.wsgi:application
+
+handlers:
+- url: /.*
+  script: auto

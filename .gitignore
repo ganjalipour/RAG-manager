@@ -1,0 +1,11 @@
+env
+.vscode/
+.idea/
+.venv/
+.cache/
+__pycache__/
+venv/
+.env
+*.log
+media/chatbots_files/*
+storage/cache/*
